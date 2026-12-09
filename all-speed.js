@@ -1,9 +1,8 @@
-// 全部节点下载测速（通用版，第十版）
+// 全部节点下载测速（通用版，第十一版）
 //
-// 第十版：第九版真机证明 -1 也不管用，1 兆上限是硬的，
-// 5 兆文件下到 1 兆就被掐。干脆改回下 1 兆文件，正好卡在上限内，
-// 能下完，速度就是真的。文件小了，前 8 名都测，总共只花 8 兆流量。
-// 就算还是被掐，也按耗时排个名，不再报没跑出结果。
+// 第十一版：全部节点都测，不只前几名。延迟没过的也下，
+// 万一延迟那步是误杀，下载还能救回来。最后按下载速度排好名，
+// 失败的排最后。一趟 16 个节点，每名下 1 兆，总共 16 兆流量。
 // 第七版：失败也要把原因写出来。第六版跑完了但通知只说下载一个都没通，
 // 看不出是延迟没过还是下载没过。这一版延迟测完先发一条通知，
 // 最后没跑出结果也把每个节点的失败原因贴出来。
@@ -24,7 +23,7 @@
 // 流程：先用接口拿总组里所有外部节点的标识符；
 // 延迟 8 个一组并行测，只取最快的前几名；
 // 再一个一个下文件计时，排好名发通知。
-const VERSION = "第十版";
+const VERSION = "第十一版";
 
 let PARENT_GROUP = "♻️ ALL";
 try {
@@ -36,7 +35,6 @@ try {
   }
 } catch (e) {}
 
-const TOP_N = 8;                     // 延迟前几名进下载，先小步跑通
 const MB = 1;                        // 测速文件大小（兆），跑通后再往上加
 const TEST_URL = "https://cachefly.cachefly.net/" + MB + "mb.test";
 const LAT_URL = "http://cp.cloudflare.com/generate_204";
@@ -133,7 +131,7 @@ function main() {
       const lines = results.map(function (r, i) {
         if (r.error) return (i + 1) + ". " + r.name + "：失败（" + r.error + "）";
         if (r.capped) return (i + 1) + ". " + r.name + " — 达到大小上限，耗时 " + r.seconds.toFixed(1) + " 秒（越短越快）";
-        return (i + 1) + ". " + r.name + " — " + r.speed.toFixed(2) + " 兆/秒（" + r.seconds.toFixed(1) + " 秒，延迟 " + r.latency + " 毫秒）";
+        return (i + 1) + ". " + r.name + " — " + r.speed.toFixed(2) + " 兆/秒（" + r.seconds.toFixed(1) + " 秒，延迟 " + (r.latency == null ? "失败" : r.latency + " 毫秒") + "）";
       });
       const top = results.filter(function (r) { return !r.error && !r.capped; })[0] ||
         results.filter(function (r) { return !r.error && r.capped; })[0];
@@ -193,7 +191,7 @@ function main() {
             const ms = Date.now() - start;
             const ok = !error && response && (response.status === 204 || response.status === 200 || response.statusCode === 204 || response.statusCode === 200);
             if (ok) latResults.push({ name: c.name, id: c.id, latency: ms });
-            else latFailed++;
+            else { latFailed++; latResults.push({ name: c.name, id: c.id, latency: null }); }
             launch();
             checkDone();
           });
@@ -203,7 +201,7 @@ function main() {
       launch();
     }
 
-    // 下载：只测延迟前几名，串行下文件，互不抢带宽
+    // 下载：全部节点都测，串行下文件，互不抢带宽，最后按速度排好名
     function downloadPhase(shortlist) {
       let index = 0;
       function next() {
@@ -249,10 +247,10 @@ function main() {
     }
 
     latencyPhase(function () {
-      latResults.sort(function (a, b) { return a.latency - b.latency; });
-      const shortlist = latResults.slice(0, TOP_N);
-      log("延迟测完：通过 " + latResults.length + "，失败 " + latFailed + "，没测 " + latSkipped);
-      try { $notification.post("延迟测完了", "", VERSION + "：通过 " + latResults.length + "，失败 " + latFailed + "，没测 " + latSkipped + "，前 " + shortlist.length + " 名：" + shortlist.map(function (x) { return x.name + " " + x.latency + "毫秒"; }).join("、")); } catch (e) {}
+      latResults.sort(function (a, b) { return (a.latency == null ? 999999 : a.latency) - (b.latency == null ? 999999 : b.latency); });
+      const shortlist = latResults.slice();
+      log("延迟测完：通过 " + (latResults.length - latFailed) + "，失败 " + latFailed + "，没测 " + latSkipped + "，下载全部 " + shortlist.length + " 个");
+      try { $notification.post("延迟测完了", "", VERSION + "：通过 " + (latResults.length - latFailed) + "，失败 " + latFailed + "，没测 " + latSkipped + "，全部 " + shortlist.length + " 个都下，不只前几名"); } catch (e) {}
       if (!shortlist.length) { finish(); return; }
       downloadPhase(shortlist);
     });
