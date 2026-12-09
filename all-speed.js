@@ -1,30 +1,44 @@
-// 全部节点下载测速（通用版，第四版）
+// 全部节点下载测速（通用版，第五版）
 //
-// 做法变了：不再一个一个切总组。
-// 之前那版切总组切几十次，跑几分钟就报控制器连接已关闭。
-// 这一版直接拿每个节点的标识符，用标识符走节点下文件，
-// 总组原来的选择一点都不动，也不用测完再切回来。
+// 按克劳德评审清单改的，改动都在这：
+// 1. 节点来源：总组里匹配不上，就取全部有标识符的外部节点，去重，通知写明来源；
+//    不再拿名字当标识符兜底，外部节点按名字走不通。
+// 2. 备用路径过滤直连、拒绝、子组名，不拿它们当节点测。
+// 3. 通知和日志里带版本号，先排除跑的还是旧版。
+// 4. 加了 270 秒看门狗，回调一直不回来也能收尾出榜。
+// 5. 延迟超时改回 5 秒，通知写明延迟通过、失败、没测各多少个。
+// 6. 先小步跑通：只取前 4 名，每名下 5 兆文件（约 20 兆），下载超时 25 秒；
+//    跑通以后再把前几名和文件大小往上加。
+// 做法还是不切总组，直接用节点标识符走节点，总组原来的选择不动。
 //
 // 流程：先用接口拿总组里所有外部节点的标识符；
-// 延迟 8 个一组并行测，只取最快的前 8 名；
-// 再一个一个下 10 兆文件计时，排好名发通知。
-// 只测前 8 名是为了省流量：8 名 × 10 兆约 80 兆。
-//
-// 测速源：测速点文件，大小改 MB 即可。
-const PARENT_GROUP = "♻️ ALL";
+// 延迟 8 个一组并行测，只取最快的前几名；
+// 再一个一个下文件计时，排好名发通知。
+const VERSION = "第五版";
 
-const TOP_N = 8;                     // 延迟前几名进下载
-const MB = 10;                       // 测速文件大小（兆），想改大小只改这里
+let PARENT_GROUP = "♻️ ALL";
+try {
+  if (typeof $argument === "string" && $argument && $argument.indexOf("{{{") < 0) {
+    const arg = $argument.trim();
+    const m = arg.match(/GROUP\s*=\s*"?([^"]+)"?/);
+    if (m && m[1]) PARENT_GROUP = m[1].trim();
+    else if (arg) PARENT_GROUP = arg;
+  }
+} catch (e) {}
+
+const TOP_N = 4;                     // 延迟前几名进下载，先小步跑通
+const MB = 5;                        // 测速文件大小（兆），跑通后再往上加
 const TEST_URL = "https://speed.cloudflare.com/__down?bytes=" + (MB * 1000000);
 const LAT_URL = "http://cp.cloudflare.com/generate_204";
 
-const TIMEOUT_LAT = 3;               // 单次延迟超时（秒）
-const TIMEOUT_DL = 15;               // 单次下载超时（秒）
+const TIMEOUT_LAT = 5;               // 单次延迟超时（秒）
+const TIMEOUT_DL = 25;               // 单次下载超时（秒）
 const MAX_SIZE = 0;                  // 0 = 不限制响应体大小
 const CONCURRENCY = 8;               // 延迟同时测几个
 const START_MS = Date.now();
 const LAT_BUDGET_MS = 120000;        // 延迟阶段最多 120 秒
 const TOTAL_BUDGET_MS = 240000;      // 全部最多 240 秒，留时间收尾
+const WATCHDOG_MS = 270000;          // 看门狗：270 秒还没完就强制收尾
 
 const wait = typeof setTimeout === "function"
   ? setTimeout
@@ -39,47 +53,53 @@ function finishOnce(fn) {
 
 // 拿节点清单：接口给标识符，拿不到就退回策略组名单
 function getCandidates(cb) {
+  const BAD = /^(DIRECT|REJECT[\w-]*)$/i;
   function fromSelectGroups() {
     try {
       if (typeof $surge !== "undefined" && $surge.selectGroupDetails) {
         const d = $surge.selectGroupDetails();
         const names = d && d.groups && d.groups[PARENT_GROUP];
         if (names && names.length) {
-          return names.map(function (n) { return { name: n, id: n }; });
+          return names
+            .filter(function (n) { return !BAD.test(n); })
+            .map(function (n) { return { name: n, id: n }; });
         }
       }
     } catch (e) {}
     return [];
   }
   try {
-    if (typeof $httpAPI === "undefined") { cb(fromSelectGroups()); return; }
+    if (typeof $httpAPI === "undefined") { cb(fromSelectGroups(), "按名字测，外部节点可能失败"); return; }
     $httpAPI("GET", "/v1/policies?include_external=true", null, function (result) {
       try {
         let obj = result;
         if (typeof obj === "string") { try { obj = JSON.parse(obj); } catch (e) { obj = null; } }
-        const ext = obj && obj["external-policies"];
-        if (ext && ext.length) {
-          const list = [];
-          for (let i = 0; i < ext.length; i++) {
-            if (ext[i].group === PARENT_GROUP) {
-              list.push({ name: ext[i].name, id: ext[i].identifier || ext[i].name });
-            }
-          }
-          if (list.length) { cb(list); return; }
+        const ext = (obj && obj["external-policies"]) || [];
+        let list = ext.filter(function (e) { return e.identifier && e.group === PARENT_GROUP; });
+        let src = "总组";
+        if (!list.length && ext.length) {
+          list = ext.filter(function (e) { return e.identifier; });
+          src = "全部外部节点";
         }
+        const seen = {};
+        list = list
+          .filter(function (e) { return !seen[e.identifier] && (seen[e.identifier] = 1); })
+          .map(function (e) { return { name: e.name, id: e.identifier }; });
+        if (list.length) { cb(list, src); return; }
       } catch (e) {}
-      cb(fromSelectGroups());
+      cb(fromSelectGroups(), "按名字测，外部节点可能失败");
     });
   } catch (e) {
-    cb(fromSelectGroups());
+    cb(fromSelectGroups(), "按名字测，外部节点可能失败");
   }
 }
 
 function main() {
-  getCandidates(function (nodes) {
+  try { console.log("all-speed " + VERSION + " start，总组=" + PARENT_GROUP); } catch (e) {}
+  getCandidates(function (nodes, sourceNote) {
     if (!nodes || nodes.length === 0) {
       finishOnce(function () {
-        try { $notification.post("批量测速没找到节点", "", "总组 " + PARENT_GROUP + " 里没找到节点，先确认订阅拉到了、总组名字没改。"); } catch (e) {}
+        try { $notification.post("批量测速没找到节点", "", VERSION + "：总组 " + PARENT_GROUP + " 里没找到节点，先确认订阅拉到了、总组名字没改。"); } catch (e) {}
         $done();
       });
       return;
@@ -87,6 +107,8 @@ function main() {
 
     const latResults = [];
     const results = [];
+    let latFailed = 0;
+    let latSkipped = 0;
 
     function finish() {
       function rank(r) { return r.error ? 2 : (r.capped ? 1 : 0); }
@@ -103,15 +125,16 @@ function main() {
       });
       const top = results.filter(function (r) { return !r.error && !r.capped; })[0];
       const content =
+        "批量测速" + VERSION + "　来源：" + (sourceNote || "总组") + "\n" +
         "测速文件：" + MB + "兆　节点数：" + nodes.length +
-        "（延迟通过 " + latResults.length + "，下载成功 " + okCount + "）\n\n" +
+        "（延迟通过 " + latResults.length + "，失败 " + latFailed + "，没测 " + latSkipped + "，下载成功 " + okCount + "）\n\n" +
         lines.join("\n");
       finishOnce(function () {
         try {
           if (top) $notification.post("批量测速完成", "最快：" + top.name + " " + top.speed.toFixed(2) + " 兆/秒", lines.slice(0, 5).join("\n"), { action: "clipboard", text: content });
-          else $notification.post("批量测速没跑出结果", "", "下载一个都没跑通，先看节点是不是都挂了。");
+          else $notification.post("批量测速没跑出结果", "", VERSION + "：下载一个都没跑通，先看节点是不是都挂了。来源：" + (sourceNote || "总组"));
         } catch (e) {}
-        try { $surge.logbook("批量测速完成" + (top ? "，最快 " + top.name + " " + top.speed.toFixed(2) + " 兆/秒" : "")); } catch (e) {}
+        try { $surge.logbook("批量测速" + VERSION + "完成" + (top ? "，最快 " + top.name + " " + top.speed.toFixed(2) + " 兆/秒" : "")); } catch (e) {}
         if ($script && $script.type === "panel") {
           $done({ title: "全部节点下载测速", content: content, style: "info" });
         } else {
@@ -119,6 +142,13 @@ function main() {
         }
       });
     }
+
+    // 看门狗：270 秒还没完就强制收尾，不挂到 300 秒被强杀
+    try {
+      if (typeof setTimeout === "function") {
+        setTimeout(function () { if (!doneCalled) finish(); }, WATCHDOG_MS);
+      }
+    } catch (e) {}
 
     // 延迟：8 个一组并行测，不切组
     function latencyPhase(done) {
@@ -135,6 +165,7 @@ function main() {
       function launch() {
         if (finished) return;
         if (Date.now() - START_MS > LAT_BUDGET_MS) {
+          latSkipped = nodes.length - nextIndex;
           nextIndex = nodes.length;
           checkDone();
           return;
@@ -148,6 +179,7 @@ function main() {
             const ms = Date.now() - start;
             const ok = !error && response && (response.status === 204 || response.status === 200 || response.statusCode === 204 || response.statusCode === 200);
             if (ok) latResults.push({ name: c.name, id: c.id, latency: ms });
+            else latFailed++;
             launch();
             checkDone();
           });
