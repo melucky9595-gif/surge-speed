@@ -1,5 +1,8 @@
-// 全部节点下载测速（通用版，第六版）
+// 全部节点下载测速（通用版，第七版）
 //
+// 第七版：失败也要把原因写出来。第六版跑完了但通知只说下载一个都没通，
+// 看不出是延迟没过还是下载没过。这一版延迟测完先发一条通知，
+// 最后没跑出结果也把每个节点的失败原因贴出来。
 // 第六版：下载源换了。诊断三证明测速点那个地址走节点下不动，
 // 10 秒就超时、一个字节都没下来，直连却能下；缓存飞走同一个节点
 // 1.3 秒就下完了 1 兆。所以改用缓存飞的 5 兆文件测速。
@@ -17,7 +20,7 @@
 // 流程：先用接口拿总组里所有外部节点的标识符；
 // 延迟 8 个一组并行测，只取最快的前几名；
 // 再一个一个下文件计时，排好名发通知。
-const VERSION = "第六版";
+const VERSION = "第七版";
 
 let PARENT_GROUP = "♻️ ALL";
 try {
@@ -46,6 +49,8 @@ const WATCHDOG_MS = 270000;          // 看门狗：270 秒还没完就强制收
 const wait = typeof setTimeout === "function"
   ? setTimeout
   : function (fn) { fn(); };
+
+function log(m) { try { console.log("[批量测速] " + m); } catch (e) {} }
 
 let doneCalled = false;
 function finishOnce(fn) {
@@ -135,7 +140,7 @@ function main() {
       finishOnce(function () {
         try {
           if (top) $notification.post("批量测速完成", "最快：" + top.name + " " + top.speed.toFixed(2) + " 兆/秒", lines.slice(0, 5).join("\n"), { action: "clipboard", text: content });
-          else $notification.post("批量测速没跑出结果", "", VERSION + "：下载一个都没跑通，先看节点是不是都挂了。来源：" + (sourceNote || "总组"));
+          else $notification.post("批量测速没跑出结果", "", content, { action: "clipboard", text: content });
         } catch (e) {}
         try { $surge.logbook("批量测速" + VERSION + "完成" + (top ? "，最快 " + top.name + " " + top.speed.toFixed(2) + " 兆/秒" : "")); } catch (e) {}
         if ($script && $script.type === "panel") {
@@ -223,6 +228,7 @@ function main() {
             wait(function () { attempt(item, tries + 1); }, 1000);
             return;
           }
+          log(item.name + " 下载：错=" + error + "，状态=" + (response && (response.status || response.statusCode)) + "，字节=" + bytes + "，用时 " + elapsed.toFixed(2) + " 秒");
           if (!error && response && response.status >= 200 && response.status < 300 && bytes > 0 && elapsed > 0) {
             results.push({ name: item.name, latency: item.latency, speed: bytes / elapsed / 1048576, seconds: elapsed });
           } else if (error && /size limit|too large/i.test(String(error))) {
@@ -239,6 +245,8 @@ function main() {
     latencyPhase(function () {
       latResults.sort(function (a, b) { return a.latency - b.latency; });
       const shortlist = latResults.slice(0, TOP_N);
+      log("延迟测完：通过 " + latResults.length + "，失败 " + latFailed + "，没测 " + latSkipped);
+      try { $notification.post("延迟测完了", "", VERSION + "：通过 " + latResults.length + "，失败 " + latFailed + "，没测 " + latSkipped + "，前 " + shortlist.length + " 名：" + shortlist.map(function (x) { return x.name + " " + x.latency + "毫秒"; }).join("、")); } catch (e) {}
       if (!shortlist.length) { finish(); return; }
       downloadPhase(shortlist);
     });
