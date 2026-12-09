@@ -1,7 +1,7 @@
 #!name=批量测速
-#!desc=点一下，批量测真下载速度。先给总组里所有节点测延迟，只取延迟最快的前 8 名，每名下 10 兆文件计时，排好名发通知，前 5 名在通知里，完整排名点通知复制。测完自动切回原来的节点。改自库里已有的日本节点测速。
-#!arguments=总组名:"♻️ ALL"
+#!desc=点一下，批量测真下载速度。不切总组，用节点标识符直连；先给总组里所有节点测延迟，只取延迟最快的前 4 名，每名下 5 兆文件计时，排好名发通知，完整排名点通知复制。先小步跑通，跑通以后再把前几名和文件大小往上加。
+#!arguments=GROUP:"♻️ ALL"
 
 [Script]
 
-批量测速 = type=generic, script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/712062faef8bedcef68df17f6a00d44a17f5c06d/all-speed.js, timeout=300
+批量测速 = type=generic, script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/0cd7ea357d9e9009c79bc335d278252542a9fe08/all-speed.js, timeout=300, argument="{{{GROUP}}}"
