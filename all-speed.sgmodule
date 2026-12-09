@@ -4,4 +4,4 @@
 
 [Script]
 
-批量测速 = type=generic, script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/472c19efc8ad110b5638918d454d1b1f84293bd9/all-speed.js, timeout=300
+批量测速 = type=generic, script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/712062faef8bedcef68df17f6a00d44a17f5c06d/all-speed.js, timeout=300
