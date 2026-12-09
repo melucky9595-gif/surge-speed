@@ -1,9 +1,9 @@
-// 全部节点下载测速（通用版，第八版）
+// 全部节点下载测速（通用版，第九版）
 //
-// 第八版：病根找到了，是响应体大小上限。脚本默认只让下 1 兆，
-// 5 兆文件下到 1 兆就被掐断，报响应体超过大小上限。
-// 手动加脚本时，最大响应体尺寸要改成 -1；模块里也要加 max-size=-1。
-// 另外就算还是被掐，也按耗时排个名，不再报没跑出结果。
+// 第九版：通用脚本那页本来就没有最大响应体那栏，鱼上次说错了，
+// 那栏只在另外一种脚本类型里有。真正的改法在脚本里：
+// 下载请求里把 max-size 改成 -1，按手册 -1 才是不限制，0 不管用。
+// 就算还是被掐，也按耗时排个名，不再报没跑出结果。
 // 第七版：失败也要把原因写出来。第六版跑完了但通知只说下载一个都没通，
 // 看不出是延迟没过还是下载没过。这一版延迟测完先发一条通知，
 // 最后没跑出结果也把每个节点的失败原因贴出来。
@@ -24,7 +24,7 @@
 // 流程：先用接口拿总组里所有外部节点的标识符；
 // 延迟 8 个一组并行测，只取最快的前几名；
 // 再一个一个下文件计时，排好名发通知。
-const VERSION = "第八版";
+const VERSION = "第九版";
 
 let PARENT_GROUP = "♻️ ALL";
 try {
@@ -43,6 +43,7 @@ const LAT_URL = "http://cp.cloudflare.com/generate_204";
 
 const TIMEOUT_LAT = 5;               // 单次延迟超时（秒）
 const TIMEOUT_DL = 25;               // 单次下载超时（秒）
+const MAX_SIZE = -1;                 // -1 = 不限制响应体大小（按手册，0 不管用）
 const CONCURRENCY = 8;               // 延迟同时测几个
 const START_MS = Date.now();
 const LAT_BUDGET_MS = 120000;        // 延迟阶段最多 120 秒
@@ -224,6 +225,7 @@ function main() {
           url: TEST_URL,
           policy: item.id,
           timeout: TIMEOUT_DL,
+          "max-size": MAX_SIZE,
           "binary-mode": true
         }, function (error, response, data) {
           const elapsed = (Date.now() - start) / 1000;
