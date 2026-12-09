@@ -1,0 +1,6 @@
+#!name=测速诊断
+#!desc=一步一步试卡在哪：先发一条通知证明脚本跑起来了，再调接口拿节点清单，再读策略组名单，每步完成就发一条通知，哪步没收到通知就说明卡在哪步。不测延迟、不下载。
+
+[Script]
+
+测速诊断 = type=generic, script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/d36a38928eb7476d73c520a5d923a6c36df81dea/diag-speed.js, timeout=300
