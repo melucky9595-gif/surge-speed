@@ -1,0 +1,6 @@
+#!name=测速诊断2
+#!desc=只试一个节点：先测延迟，再下 1 兆文件，每步完成就发一条通知，哪步没收到就说明卡在哪步。
+
+[Script]
+
+测速诊断2 = type=generic, script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/e0862c6cf1d6a035f4e86f38c8ff0ad73b36cfbd/diag2-speed.js, timeout=300
