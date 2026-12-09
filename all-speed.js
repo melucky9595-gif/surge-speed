@@ -1,5 +1,8 @@
-// 全部节点下载测速（通用版，第五版）
+// 全部节点下载测速（通用版，第六版）
 //
+// 第六版：下载源换了。诊断三证明测速点那个地址走节点下不动，
+// 10 秒就超时、一个字节都没下来，直连却能下；缓存飞走同一个节点
+// 1.3 秒就下完了 1 兆。所以改用缓存飞的 5 兆文件测速。
 // 按克劳德评审清单改的，改动都在这：
 // 1. 节点来源：总组里匹配不上，就取全部有标识符的外部节点，去重，通知写明来源；
 //    不再拿名字当标识符兜底，外部节点按名字走不通。
@@ -14,7 +17,7 @@
 // 流程：先用接口拿总组里所有外部节点的标识符；
 // 延迟 8 个一组并行测，只取最快的前几名；
 // 再一个一个下文件计时，排好名发通知。
-const VERSION = "第五版";
+const VERSION = "第六版";
 
 let PARENT_GROUP = "♻️ ALL";
 try {
@@ -28,7 +31,7 @@ try {
 
 const TOP_N = 4;                     // 延迟前几名进下载，先小步跑通
 const MB = 5;                        // 测速文件大小（兆），跑通后再往上加
-const TEST_URL = "https://speed.cloudflare.com/__down?bytes=" + (MB * 1000000);
+const TEST_URL = "https://cachefly.cachefly.net/" + MB + "mb.test";
 const LAT_URL = "http://cp.cloudflare.com/generate_204";
 
 const TIMEOUT_LAT = 5;               // 单次延迟超时（秒）
