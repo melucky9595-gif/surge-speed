@@ -31,8 +31,8 @@ if (!body || (ctype && ctype.indexOf('text/html') === -1)) {
     'if(window.__fishClean)return;window.__fishClean=1;' +
     // 掐自动弹新窗口
     'try{window.open=function(){return null};}catch(e){}' +
-    'var STRONG=["同城约炮","全国空降","上门约爱","最新公告","请截屏保存","請截屏保存","截屏保存","截图保存","下载不迷路","下載不迷路","APP下载","兼职模特","在校学妹","寂寞少妇","高端外围","空降外围","点击查看联系方式","全国高端"];' +
-    'var CARD=["同城约炮","开元棋牌","PG娱乐","孔雀直播","春药商城","极品嫩模","少妇上门","同城学妹","美高梅","必赢国际","直播做爱","澳门新葡京","太阳城集团","威尼斯人"];' +
+    'var STRONG=["同城约炮","全国空降","上门约爱","最新公告","系统公告","当天不再展示","永久官网地址","请截屏保存","請截屏保存","截屏保存","截图保存","下载不迷路","下載不迷路","APP下载","立即下载","兼职模特","在校学妹","寂寞少妇","高端外围","空降外围","点击查看联系方式","全国高端","私密配送","车模学生妹"];' +
+    'var CARD=["同城约炮","开元棋牌","PG娱乐","孔雀直播","春药商城","极品嫩模","少妇上门","同城学妹","美高梅","必赢国际","直播做爱","澳门新葡京","澳門新葡京","太阳城集团","威尼斯人","小姐上门","调教嫩模","重金破处","大发娱乐","上流名媛","同城上门"];' +
     'function txt(el){return (el&&el.textContent||"").replace(/\\s+/g,"");}' +
     'function has(list,t){for(var i=0;i<list.length;i++){if(t.indexOf(list[i])!==-1)return true;}return false;}' +
     'function kill(el){try{el.parentNode&&el.parentNode.removeChild(el);}catch(e){try{el.style.display="none";}catch(e2){}}}' +
