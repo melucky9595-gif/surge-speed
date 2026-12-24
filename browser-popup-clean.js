@@ -37,8 +37,11 @@ if (!body || (ctype && ctype.indexOf('text/html') === -1)) {
     // 书海阁：不许跳站外。点站外链接、站外表单一律拦下，站内照常
     'var NOOUT=/(^|\\.)washai\\.net$/i.test(location.hostname);' +
     'function isOut(u){try{var h=new URL(u,location.href).hostname;return !/(^|\\.)washai\\.net$/i.test(h);}catch(e){return false;}}' +
-    'if(NOOUT){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");' +
-    'if(a&&/^https?:/i.test(a.href)&&isOut(a.href)){e.preventDefault();e.stopImmediatePropagation();}},true);' +
+    'if(NOOUT){var guard=function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");' +
+    'if(a&&/^https?:/i.test(a.href)&&isOut(a.href)){e.preventDefault();e.stopImmediatePropagation();}' +
+    'var fr=e.target&&e.target.closest&&e.target.closest(".site-floating-frame,.site-floating-frame-bottom");' +
+    'if(fr){e.preventDefault();e.stopImmediatePropagation();kill(fr);}};' +
+    'document.addEventListener("click",guard,true);document.addEventListener("pointerdown",guard,true);document.addEventListener("touchstart",guard,true);' +
     'document.addEventListener("submit",function(e){var f=e.target;if(f&&f.action&&isOut(f.action)){e.preventDefault();e.stopImmediatePropagation();}},true);}' +
     'var STRONG=["同城约炮","全国空降","上门约爱","最新公告","系统公告","当天不再展示","永久官网地址","请截屏保存","請截屏保存","截屏保存","截图保存","下载不迷路","下載不迷路","APP下载","立即下载","兼职模特","在校学妹","寂寞少妇","高端外围","空降外围","点击查看联系方式","全国高端","私密配送","车模学生妹"];' +
     'var CARD=["同城约炮","开元棋牌","PG娱乐","孔雀直播","春药商城","极品嫩模","少妇上门","同城学妹","美高梅","必赢国际","直播做爱","澳门新葡京","澳門新葡京","太阳城集团","威尼斯人","小姐上门","调教嫩模","重金破处","大发娱乐","上流名媛","同城上门"];' +
@@ -76,6 +79,12 @@ if (!body || (ctype && ctype.indexOf('text/html') === -1)) {
     'if(ext||!a){var card=el;var p=el.parentElement;' +
     'if(p&&txt(p).length<=80&&p!==document.body)card=p;kill(card);}}' +
     '}' +
+    // 隐形点击层：固定定位盖满大半屏、没什么文字的，直接删
+    'var layers=document.querySelectorAll("div,a,iframe");' +
+    'for(var L=0;L<layers.length;L++){var le=layers[L];if(!le.parentNode)continue;' +
+    'try{var cs2=getComputedStyle(le);if(cs2.position!=="fixed")continue;' +
+    'var r2=le.getBoundingClientRect();' +
+    'if(r2.width>innerWidth*0.7&&r2.height>innerHeight*0.5&&txt(le).length<20&&!le.querySelector("video"))kill(le);}catch(e){}}' +
     // 站外小框架广告
     'var fr=document.querySelectorAll("iframe");' +
     'for(var f=0;f<fr.length;f++){var s=fr[f].src||"";' +
