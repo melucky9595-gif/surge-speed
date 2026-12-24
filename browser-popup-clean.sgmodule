@@ -1,14 +1,18 @@
 #!name=浏览器弹窗广告清理
-#!desc=色虎、黑桃这类站：清公告弹窗、同城约炮弹窗、顶部下载条、底部固定广告、信息流广告卡。域名按 9527/8888 端口和通配匹配，换镜像域名不用改模块。须开 MITM 并信任证书。
+#!desc=色虎、黑桃、黄果短剧这类站：清公告弹窗、同城约炮弹窗、顶部下载条、底部固定广告、信息流广告卡。域名按 9527/8888 端口和通配匹配，换镜像域名不用改模块。须开 MITM 并信任证书。
 #!author=Muse
 
 [Rule]
 DOMAIN,hm.baidu.com,REJECT
 DOMAIN,s9.cnzz.com,REJECT
+DOMAIN,www.googletagmanager.com,REJECT
+DOMAIN,www.google-analytics.com,REJECT
+DOMAIN,mc.yandex.ru,REJECT
 DOMAIN-SUFFIX,unbklo.com,REJECT
+URL-REGEX,ssp-(core|mount|cache),REJECT
 
 [Script]
-弹窗广告清理 = type=http-response,pattern=^https?://([^/]+:(9527|8888)|([^/]+\.)?(heitao\.la|sehuav\.cc|xxtv02\.vip)|[^/]+\.s91[0-9][0-9]hu\.cc|jiuse[0-9][0-9]\.cc)(/|$),script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/main/browser-popup-clean.js,requires-body=true,max-size=2097152,timeout=10
+弹窗广告清理 = type=http-response,pattern=^https?://([^/]+:(9527|8888)|([^/]+\.)?(heitao\.la|sehuav\.cc|xxtv02\.vip|huangguoai\.com|huangguo1234\.com|hgai62\.com)|[^/]+\.(s91[0-9][0-9]hu\.cc|hgdj0013\.pro)|jiuse[0-9][0-9]\.cc|huangguo88\.pages\.dev|huangguotv\.github\.io)(/|$),script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/main/browser-popup-clean.js,requires-body=true,max-size=2097152,timeout=10
 
 [MITM]
-hostname = %APPEND% *.vip:9527, *.cc:8888, *.s91??hu.cc:0, heitao.la:0, *.heitao.la:0, sehuav.cc:0, *.sehuav.cc:0, jiuse??.cc:0, xxtv02.vip:0, *.xxtv02.vip:0
+hostname = %APPEND% *.vip:9527, *.cc:8888, *.s91??hu.cc:0, heitao.la:0, *.heitao.la:0, sehuav.cc:0, *.sehuav.cc:0, jiuse??.cc:0, xxtv02.vip:0, *.xxtv02.vip:0, huangguoai.com:0, *.huangguoai.com:0, huangguo1234.com:0, *.huangguo1234.com:0, hgai62.com:0, *.hgai62.com:0, *.hgdj0013.pro:0, huangguo88.pages.dev:0, huangguotv.github.io:0
