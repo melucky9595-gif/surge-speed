@@ -23,7 +23,10 @@ if (!body || (ctype && ctype.indexOf('text/html') === -1)) {
     '.popup-notice,.popup-abk,.popup-overlay,.notice-tip,a[aid],a.downurl,' +
     '[class*="leftFloat"],[class*="rightFloat"],[class*="bottomFloat"],' +
     '[class*="floatAd"],[class*="popImgAd"],[class*="topDownload"],' +
-    '[class*="noticeDialog"],[class*="adv-notice"]' +
+    '[class*="noticeDialog"],[class*="adv-notice"],' +
+    '.site-floating-frame,.site-floating-frame-bottom,' +
+    '.front-announcement-backdrop,.front-announcement-panel,' +
+    '[class*="front-announcement-banner"]' +
     '{display:none!important;visibility:hidden!important}' +
     'body{overflow:auto!important}' +
     '</style>' +
@@ -31,6 +34,12 @@ if (!body || (ctype && ctype.indexOf('text/html') === -1)) {
     'if(window.__fishClean)return;window.__fishClean=1;' +
     // 掐自动弹新窗口
     'try{window.open=function(){return null};}catch(e){}' +
+    // 书海阁：不许跳站外。点站外链接、站外表单一律拦下，站内照常
+    'var NOOUT=/(^|\\.)washai\\.net$/i.test(location.hostname);' +
+    'function isOut(u){try{var h=new URL(u,location.href).hostname;return !/(^|\\.)washai\\.net$/i.test(h);}catch(e){return false;}}' +
+    'if(NOOUT){document.addEventListener("click",function(e){var a=e.target&&e.target.closest&&e.target.closest("a[href]");' +
+    'if(a&&/^https?:/i.test(a.href)&&isOut(a.href)){e.preventDefault();e.stopImmediatePropagation();}},true);' +
+    'document.addEventListener("submit",function(e){var f=e.target;if(f&&f.action&&isOut(f.action)){e.preventDefault();e.stopImmediatePropagation();}},true);}' +
     'var STRONG=["同城约炮","全国空降","上门约爱","最新公告","系统公告","当天不再展示","永久官网地址","请截屏保存","請截屏保存","截屏保存","截图保存","下载不迷路","下載不迷路","APP下载","立即下载","兼职模特","在校学妹","寂寞少妇","高端外围","空降外围","点击查看联系方式","全国高端","私密配送","车模学生妹"];' +
     'var CARD=["同城约炮","开元棋牌","PG娱乐","孔雀直播","春药商城","极品嫩模","少妇上门","同城学妹","美高梅","必赢国际","直播做爱","澳门新葡京","澳門新葡京","太阳城集团","威尼斯人","小姐上门","调教嫩模","重金破处","大发娱乐","上流名媛","同城上门"];' +
     'function txt(el){return (el&&el.textContent||"").replace(/\\s+/g,"");}' +
@@ -44,10 +53,16 @@ if (!body || (ctype && ctype.indexOf('text/html') === -1)) {
     'n=n.parentElement;hop++;}' +
     'return root||el;}' +
     'function sweep(){' +
-    'try{document.body&&(document.body.style.overflow="auto");document.documentElement.style.overflow="auto";}catch(e){}' +
+    'try{document.body&&(document.body.style.overflow="auto");document.documentElement.style.overflow="auto";' +
+    'document.documentElement.style.setProperty("--site-frame-stack-height","0px");}catch(e){}' +
     // 已知广告位
-    'var known=document.querySelectorAll(".abk-swiper,.abk-banner,.abk-frame,.ad-nav-box,#bottomFixed,.dl,.popup-notice,.popup-abk,.popup-overlay,a[aid],a.downurl");' +
+    'var known=document.querySelectorAll(".abk-swiper,.abk-banner,.abk-frame,.ad-nav-box,#bottomFixed,.dl,.popup-notice,.popup-abk,.popup-overlay,a[aid],a.downurl,.site-floating-frame,.site-floating-frame-bottom,.front-announcement-backdrop,.front-announcement-panel");' +
     'for(var i=0;i<known.length;i++)kill(known[i]);' +
+    // 书海阁：站外链接直接废掉，自动刷新跳站外也删
+    'if(NOOUT){var links=document.querySelectorAll("a[href]");' +
+    'for(var q=0;q<links.length;q++){if(/^https?:/i.test(links[q].href)&&isOut(links[q].href)){links[q].removeAttribute("href");links[q].removeAttribute("target");}}' +
+    'var metas=document.querySelectorAll("meta[http-equiv]");' +
+    'for(var m2=0;m2<metas.length;m2++){if(/refresh/i.test(metas[m2].getAttribute("http-equiv")||""))kill(metas[m2]);}}' +
     // 强关键词：弹窗、公告、下载条
     'var all=document.querySelectorAll("div,section,aside,a");' +
     'for(var j=0;j<all.length;j++){var el=all[j];if(!el.parentNode)continue;' +
