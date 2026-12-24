@@ -10,12 +10,9 @@ DOMAIN,www.google-analytics.com,REJECT
 DOMAIN,mc.yandex.ru,REJECT
 DOMAIN-SUFFIX,unbklo.com,REJECT
 URL-REGEX,ssp-(core|mount|cache),REJECT
-DOMAIN-WILDCARD,se*hu.vip,REJECT
-DOMAIN-WILDCARD,*.yuese*.cc,REJECT
-DOMAIN-WILDCARD,yuese*.cc,REJECT
 
 [Script]
-弹窗广告清理 = type=http-response,pattern=^https?://([^/]+:(9527|8888)|([^/]+\.)?(heitao\.la|sehuav\.cc|xxtv02\.vip|huangguoai\.com|huangguo1234\.com|hgai62\.com|washai\.net)|[^/]+\.(s91[0-9][0-9]hu\.cc|hgdj0013\.pro)|jiuse[0-9][0-9]\.cc|huangguo88\.pages\.dev|huangguotv\.github\.io|([^/]+\.)?ajo97s80p\.cc)(/|$),script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/1c83fa933dfa9b3fdb9f21c798243c03c638d342/browser-popup-clean.js,requires-body=true,max-size=1048576,timeout=10
+弹窗广告清理 = type=http-response,pattern=^https?://([^/]+:(9527|8888)|([^/]+\.)?(heitao\.la|sehuav\.cc|xxtv02\.vip|huangguoai\.com|huangguo1234\.com|hgai62\.com|washai\.net)|[^/]+\.(s91[0-9][0-9]hu\.cc|hgdj0013\.pro)|jiuse[0-9][0-9]\.cc|huangguo88\.pages\.dev|huangguotv\.github\.io|([^/]+\.)?ajo97s80p\.cc|se[0-9]{4}hu\.vip|([^/]+\.)?yuese[0-9]+\.cc)(/|$),script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/127134bbf1a60fad632a9995f3f8ced2f480bba9/browser-popup-clean.js,requires-body=true,max-size=1048576,timeout=10
 
 [MITM]
-hostname = %APPEND% *.vip:9527, *.cc:8888, *.s91??hu.cc:0, heitao.la:0, *.heitao.la:0, sehuav.cc:0, *.sehuav.cc:0, jiuse??.cc:0, xxtv02.vip:0, *.xxtv02.vip:0, huangguoai.com:0, *.huangguoai.com:0, huangguo1234.com:0, *.huangguo1234.com:0, hgai62.com:0, *.hgai62.com:0, *.hgdj0013.pro:0, huangguo88.pages.dev:0, huangguotv.github.io:0, ajo97s80p.cc:0, *.ajo97s80p.cc:0, washai.net:0, *.washai.net:0
+hostname = %APPEND% *.vip:9527, *.cc:8888, *.s91??hu.cc:0, heitao.la:0, *.heitao.la:0, sehuav.cc:0, *.sehuav.cc:0, jiuse??.cc:0, xxtv02.vip:0, *.xxtv02.vip:0, huangguoai.com:0, *.huangguoai.com:0, huangguo1234.com:0, *.huangguo1234.com:0, hgai62.com:0, *.hgai62.com:0, *.hgdj0013.pro:0, huangguo88.pages.dev:0, huangguotv.github.io:0, ajo97s80p.cc:0, *.ajo97s80p.cc:0, washai.net:0, *.washai.net:0, se????hu.vip:0, yuese????.cc:0, *.yuese????.cc:0
