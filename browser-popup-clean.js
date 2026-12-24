@@ -6,8 +6,6 @@
 // 3. 掐掉自动弹新窗口
 // 正文、视频播放器不动。
 
-// 临时诊断：脚本只要跑起来就弹一条通知，确认生效后去掉
-try { $notification.post('弹窗广告清理', '脚本已运行', ($request && $request.url) || ''); } catch (e) {}
 var body = $response.body || '';
 var headers = $response.headers || {};
 var ctype = '';
