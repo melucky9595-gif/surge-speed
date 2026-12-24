@@ -12,7 +12,7 @@ DOMAIN-SUFFIX,unbklo.com,REJECT
 URL-REGEX,ssp-(core|mount|cache),REJECT
 
 [Script]
-弹窗广告清理 = type=http-response,pattern=^https?://([^/]+:(9527|8888)|([^/]+\.)?(heitao\.la|sehuav\.cc|xxtv02\.vip|huangguoai\.com|huangguo1234\.com|hgai62\.com|washai\.net)|[^/]+\.(s91[0-9][0-9]hu\.cc|hgdj0013\.pro)|jiuse[0-9][0-9]\.cc|huangguo88\.pages\.dev|huangguotv\.github\.io)(/|$),script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/main/browser-popup-clean.js,requires-body=true,max-size=2097152,timeout=10
+弹窗广告清理 = type=http-response,pattern=^https?://([^/]+:(9527|8888)|([^/]+\.)?(heitao\.la|sehuav\.cc|xxtv02\.vip|huangguoai\.com|huangguo1234\.com|hgai62\.com|washai\.net)|[^/]+\.(s91[0-9][0-9]hu\.cc|hgdj0013\.pro)|jiuse[0-9][0-9]\.cc|huangguo88\.pages\.dev|huangguotv\.github\.io)(/|$),script-path=https://raw.githubusercontent.com/melucky9595-gif/surge-speed/ef092f8182425a661d7e8c7b6f1efd445ca547ae/browser-popup-clean.js,requires-body=true,max-size=2097152,timeout=10
 
 [MITM]
 hostname = %APPEND% *.vip:9527, *.cc:8888, *.s91??hu.cc:0, heitao.la:0, *.heitao.la:0, sehuav.cc:0, *.sehuav.cc:0, jiuse??.cc:0, xxtv02.vip:0, *.xxtv02.vip:0, huangguoai.com:0, *.huangguoai.com:0, huangguo1234.com:0, *.huangguo1234.com:0, hgai62.com:0, *.hgai62.com:0, *.hgdj0013.pro:0, huangguo88.pages.dev:0, huangguotv.github.io:0, washai.net:0, *.washai.net:0
