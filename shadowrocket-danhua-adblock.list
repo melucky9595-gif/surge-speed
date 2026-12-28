@@ -1,0 +1,62 @@
+# 蛋花小说去广告（小火箭 Shadowrocket 格式）
+# 生成日期：2026-12-29
+# 来源：2026-12-29 凌晨连上李明手机 Surge 实读蛋花小说请求。
+#   Surge 下蛋花没广告，被拦下的广告与日志域名为第一段七条；
+#   第二段为同一套字节广告 SDK 的常见域名，取自他 Surge 正在用的
+#   AdBlock 与 adultraplus-ad 两份规则集原文，补开屏与激励视频广告。
+# 注意：只拦广告与日志域名，不拦小说和短剧内容域名
+#   （fqnovel、byteimg、douyinpic、pstatp、365yg 等不在本文件里）。
+#   这套域名字节系应用共用，番茄、红果、抖音等也会被一起拦广告与日志。
+# 导入方法：小火箭 → 配置 → 选中当前配置 → 规则集 → 添加远程文件，粘贴本文件网址，策略选 REJECT；
+#           或把本文件内容粘贴进配置的 [Rule] 段，放在直连/代理规则之前。
+# 注意：规则集引用时文件内已带 REJECT 策略；若引用时另选策略，以小火箭实际生效为准，导入后抽查一条。
+# 若蛋花打不开或登录异常，先停用本规则集排查，再告诉鱼漏了哪条。
+
+# 第一段：Surge 实测被拦（蛋花小说，2026-12-29）
+DOMAIN-SUFFIX,ad.zijieapi.com,REJECT
+DOMAIN-SUFFIX,applog.zijieapi.com,REJECT
+DOMAIN-SUFFIX,log.zijieapi.com,REJECT
+DOMAIN-SUFFIX,mon.zijieapi.com,REJECT
+DOMAIN-SUFFIX,dig.bdurl.net,REJECT
+DOMAIN-SUFFIX,toutiao-frontier.snssdk.com,REJECT
+DOMAIN-SUFFIX,mon.snssdk.com,REJECT
+# 同轮实测直连的好评弹窗域名，一并拦掉
+DOMAIN-SUFFIX,praisewindow.ugsdk.cn,REJECT
+
+# 第二段：同一套广告 SDK 补全（穿山甲与字节广告日志）
+DOMAIN-SUFFIX,ads3-normal.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads3-normal-hl.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads3-normal-lf.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads3-normal-lq.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads5-normal.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads5-normal-hl.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads5-normal-lf.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ads5-normal-lq.zijieapi.com,REJECT
+DOMAIN-KEYWORD,pangolin-sdk-toutiao,REJECT
+DOMAIN-SUFFIX,pangolin.snssdk.com,REJECT
+DOMAIN-SUFFIX,pangolin-hl.snssdk.com,REJECT
+DOMAIN-SUFFIX,pangolin-lf.snssdk.com,REJECT
+DOMAIN-SUFFIX,pangolin-lq.snssdk.com,REJECT
+DOMAIN-SUFFIX,pangolin-dsp-toutiao.com,REJECT
+DOMAIN-SUFFIX,pangolin-dsp-toutiao-b.com,REJECT
+DOMAIN-SUFFIX,pglstatp-snssdk-toutiao.com,REJECT
+DOMAIN-SUFFIX,applog.snssdk.com,REJECT
+DOMAIN-SUFFIX,analytics.snssdk.com,REJECT
+DOMAIN-SUFFIX,extlog.snssdk.com,REJECT
+DOMAIN-SUFFIX,xlog.snssdk.com,REJECT
+DOMAIN-SUFFIX,toblog.snssdk.com,REJECT
+DOMAIN-SUFFIX,bds.snssdk.com,REJECT
+DOMAIN-SUFFIX,mcs.snssdk.com,REJECT
+DOMAIN-SUFFIX,mcs.zijieapi.com,REJECT
+DOMAIN-SUFFIX,ic.snssdk.com,REJECT
+DOMAIN-SUFFIX,sdfp.snssdk.com,REJECT
+DOMAIN-SUFFIX,temai.snssdk.com,REJECT
+DOMAIN-SUFFIX,ctobsnssdk.com,REJECT
+DOMAIN-SUFFIX,log3-applog.fqnovel.com,REJECT
+DOMAIN-SUFFIX,log3-applog-hl.fqnovel.com,REJECT
+DOMAIN-SUFFIX,log5-applog.fqnovel.com,REJECT
+DOMAIN-SUFFIX,log5-applog-hl.fqnovel.com,REJECT
+DOMAIN-SUFFIX,rtlog3-applog.fqnovel.com,REJECT
+DOMAIN-SUFFIX,rtlog3-applog-hl.fqnovel.com,REJECT
+DOMAIN-SUFFIX,rtlog5-applog.fqnovel.com,REJECT
+DOMAIN-SUFFIX,rtlog5-applog-hl.fqnovel.com,REJECT
